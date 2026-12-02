@@ -5,7 +5,7 @@ import { track, type ShareChannel, type ShareFormat, type ShareTheme } from '../
 import type { Wrapped } from '../types';
 import { CARD_SIZES, CARD_THEMES } from './card';
 import { canShareImages } from './canShare';
-import { fileNameFor, shareTextFor, shareUrlFor, useCardImage } from './useCardImage';
+import { cardUrlFor, fileNameFor, shareTextFor, shareUrlFor, useCardImage } from './useCardImage';
 
 /**
  * Pick a look, preview the exact image, then share it.
@@ -62,11 +62,12 @@ export function ShareSheet({ w, onClose, initialTheme = 'github-dark' }: { w: Wr
   };
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+      // Just a link, which opens straight on this card.
+      await navigator.clipboard.writeText(cardUrlFor(w));
       report('copy');
       flash('Link copied');
     } catch {
-      flash(shareUrl);
+      flash(cardUrlFor(w));
     }
   };
   const open = (channel: ShareChannel, url: string) => {

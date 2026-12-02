@@ -39,6 +39,8 @@ export function useCardImage(w: Wrapped, theme: ShareTheme, format: ShareFormat)
 }
 
 export const shareUrlFor = (w: Wrapped) => `${PUBLIC_ORIGIN}/?u=${encodeURIComponent(w.profile.login)}&year=${w.meta.year}`;
+/** Opens straight on the person's share card instead of playing the whole story. */
+export const cardUrlFor = (w: Wrapped) => `${shareUrlFor(w)}&s=card`;
 export const shareTextFor = (w: Wrapped) =>
   `My ${w.meta.year} on GitHub: ${w.calendar.totalContributions.toLocaleString('en-US')} contributions, a ${w.calendar.longestStreak.length}-day streak, and I'm ${w.persona.archetype.title}. Get yours:`;
 export const fileNameFor = (w: Wrapped, format: ShareFormat) => `github-wrapped-${w.profile.login}-${w.meta.year}-${format}.png`;

@@ -10,8 +10,11 @@ import { CloseIcon, PauseIcon, PlayIcon } from './icons';
 const HOLD_MS = 220;
 
 /** ?s=3 opens the story at slide 3 (1-based), so a link can point at one slide. */
+/** ?s=3 opens at slide 3 (1-based); ?s=card opens straight on the share card (the last slide). */
 function startSlide(count: number) {
-  const n = Number(new URLSearchParams(window.location.search).get('s'));
+  const s = new URLSearchParams(window.location.search).get('s');
+  if (s === 'card') return count - 1;
+  const n = Number(s);
   return Number.isInteger(n) && n >= 1 ? Math.min(n, count) - 1 : 0;
 }
 
