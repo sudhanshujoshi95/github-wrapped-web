@@ -2,34 +2,104 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>GitHub Wrapped 2026: Your Year in Code, Unwrapped</title>
+    <meta name="description" content="Free GitHub Wrapped for 2026: your contributions, longest streak, top languages, commit clock and developer archetype as a story, plus a card to share on Instagram, LinkedIn and X." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="SjBuilds" />
+    <link rel="canonical" href="https://githubwrapped.sjbuilds.dev/" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#fff6e9" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta name="description" content="Your year on GitHub, wrapped: streaks, languages, your commit clock and your developer archetype." />
-    <title>GitHub Wrapped: your year in code, unwrapped</title>
+
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GitHub Wrapped" />
-    <meta property="og:title" content="GitHub Wrapped: your year in code, unwrapped" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="GitHub Wrapped 2026: Your Year in Code, Unwrapped" />
     <meta property="og:description" content="Streaks, all-nighters, your language of the year and your developer archetype, as a story. Built by SjBuilds." />
     <meta property="og:url" content="https://githubwrapped.sjbuilds.dev/" />
     <meta property="og:image" content="https://githubwrapped.sjbuilds.dev/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="GitHub Wrapped: your year in code, unwrapped" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="GitHub Wrapped: your year in code, unwrapped" />
+    <meta name="twitter:title" content="GitHub Wrapped 2026: Your Year in Code, Unwrapped" />
     <meta name="twitter:description" content="Your GitHub year as a story, with a card to share. Built by SjBuilds." />
     <meta name="twitter:image" content="https://githubwrapped.sjbuilds.dev/og.png" />
-    <link rel="canonical" href="https://githubwrapped.sjbuilds.dev/" />
+    <meta name="twitter:image:alt" content="GitHub Wrapped: your year in code, unwrapped" />
+
+    <!-- Structured data for search engines (a data block, never executed, so the CSP allows it). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "GitHub Wrapped",
+            "url": "https://githubwrapped.sjbuilds.dev/",
+            "description": "Your year on GitHub, wrapped: contributions, longest streak, top languages, commit clock and developer archetype, with a shareable card.",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Any (web browser)",
+            "image": "https://githubwrapped.sjbuilds.dev/og.png",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "creator": { "@id": "https://sjbuilds.dev/#org" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://sjbuilds.dev/#org",
+            "name": "SjBuilds",
+            "url": "https://sjbuilds.dev"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is GitHub Wrapped?",
+                "acceptedAnswer": { "@type": "Answer", "text": "A free, Spotify-Wrapped-style recap of your year on GitHub: total contributions, longest streak, busiest day, top languages and repos, when you code, and your developer archetype, with a card to share." }
+              },
+              {
+                "@type": "Question",
+                "name": "Does GitHub Wrapped include private contributions?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes, if you sign in with GitHub. Sign-in is read-only, the token expires after 8 hours and is never stored on the server. Without signing in, it uses your public profile." }
+              },
+              {
+                "@type": "Question",
+                "name": "Is GitHub Wrapped free?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Type any GitHub username to see their public Wrapped, or sign in to include your private work." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Sans:opsz,wght@9..40,400..700&family=Space+Mono:wght@400;700&display=swap"
       rel="stylesheet"
     />
+    <style>
+      /* Shown for the moment before the app starts, and to crawlers that don't run JavaScript. */
+      .prerender { min-height: 100dvh; display: grid; place-content: center; gap: 14px; padding: 24px 16px; text-align: center; background: #fff6e9; color: #1b1030; font-family: 'DM Sans', system-ui, sans-serif; }
+      .prerender h1 { margin: 0; font: 800 clamp(30px, 7vw, 56px)/1.05 'Bricolage Grotesque', 'Arial Black', system-ui, sans-serif; letter-spacing: -0.03em; }
+      .prerender p { margin: 0 auto; max-width: 34em; opacity: 0.7; }
+      .prerender nav { font-size: 13px; opacity: 0.6; }
+      .prerender a { color: inherit; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="prerender">
+        <h1>GitHub Wrapped 2026</h1>
+        <p>Your year in code, unwrapped: contributions, longest streak, top languages, your commit clock and your developer archetype, as a story with a card to share. Type any GitHub username, or sign in (read-only) to include your private work.</p>
+        <nav><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Built by <a href="https://sjbuilds.dev">SjBuilds</a></nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

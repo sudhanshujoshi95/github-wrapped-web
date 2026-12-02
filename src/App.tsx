@@ -6,6 +6,7 @@ import {
   track,
 } from './api';
 import { ErrorView, Landing, Loading } from './components/Screens';
+import { setPageMeta, SITE_TITLE } from './seo';
 import { music } from './lib/music';
 import { PrivacyPolicy, TermsOfUse } from './components/Legal';
 import { Story } from './components/Story';
@@ -174,6 +175,18 @@ export default function App() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [open]);
+
+  // Tab title + canonical link for whatever is on screen.
+  useEffect(() => {
+    if (LEGAL_PAGE === 'privacy') return setPageMeta('Privacy Policy · GitHub Wrapped', '/privacy');
+    if (LEGAL_PAGE === 'terms') return setPageMeta('Terms of Use · GitHub Wrapped', '/terms');
+    if (view.kind === 'story') {
+      const { profile, meta } = view.wrapped;
+      return setPageMeta(`@${profile.login}'s ${meta.year} GitHub Wrapped`);
+    }
+    if (view.kind === 'loading') return setPageMeta(`Unwrapping ${view.label}… · GitHub Wrapped`);
+    setPageMeta(SITE_TITLE);
+  }, [view]);
 
   const signOut = async () => {
     if (token) await revokeToken(token);
