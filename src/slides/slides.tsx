@@ -2,7 +2,10 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CountUp, Item, Seq } from '../components/motion';
 import { LockIcon } from '../components/icons';
+import { track, type ShareTheme } from '../api';
+import { CARD_THEMES } from '../share/card';
 import { ShareSheet } from '../share/ShareSheet';
+import { fileNameFor, useCardImage } from '../share/useCardImage';
 import { EASE_OUT, fitFont, fmt, plural } from '../lib/format';
 import type { SlideCard, Wrapped } from '../types';
 import * as Q from './quips';
@@ -450,78 +453,63 @@ export function Badges({ w }: { w: Wrapped }) {
   );
 }
 
-/** Receipt barcode from the heatmap: one bar per week, height = that week's contributions. */
-function Barcode({ w }: { w: Wrapped }) {
-  const weeks: number[] = [];
-  w.calendar.heatmap.forEach((d, i) => { weeks[Math.floor(i / 7)] = (weeks[Math.floor(i / 7)] ?? 0) + d.count; });
-  const max = Math.max(1, ...weeks);
-  return (
-    <div className="barcode" aria-hidden>
-      {weeks.map((n, i) => <i key={i} style={{ height: `${18 + (n / max) * 82}%`, opacity: n ? 1 : 0.25 }} />)}
-    </div>
-  );
-}
-
+/**
+ * The finale: the share card itself, exactly as it will be shared. Pick a look, then share
+ * it (system share sheet, Instagram Stories, X, WhatsApp, LinkedIn…) or save the PNG.
+ */
 export function Summary({ w, onReplay, onNew }: { w: Wrapped; onReplay: () => void; onNew: () => void }) {
+  const [theme, setTheme] = useState<ShareTheme>('github-dark');
   const [sharing, setSharing] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const { image, error } = useCardImage(w, theme, 'story');
 
-  const hiddenPRs = !w.pullRequests?.opened && w.privateWork?.share >= 0.5;
-  const lines: [string, string][] = [
-    ['Contributions', fmt(w.calendar.totalContributions)],
-    ['Active days', fmt(w.calendar.activeDays)],
-    ['Longest streak', `${w.calendar.longestStreak.length} ${plural(w.calendar.longestStreak.length, 'day')}`],
-    ['Best month', w.calendar.busiestMonth?.name ?? '—'],
-    ['Top language', w.languages.favourite?.name ?? '—'],
-    ['Peak hour', w.commitClock?.peakHour.label ?? '—'],
-    hiddenPRs
-      ? ['Private work', `${w.privateWork.share >= 1 ? 100 : Math.min(99, Math.round(w.privateWork.share * 100))}%`]
-      : ['PRs merged', fmt(w.pullRequests?.merged ?? 0)],
-    ['Archetype', w.persona.archetype.title.replace(/^The /, '')],
-  ];
+  const save = () => {
+    if (!image) return;
+    const a = document.createElement('a');
+    a.href = image.url;
+    a.download = fileNameFor(w, 'story');
+    a.click();
+    track({ type: 'share', login: w.profile.login, channel: 'download', theme, format: 'story' });
+    setSaved(true);
+    window.setTimeout(() => setSaved(false), 2000);
+  };
 
   return (
-    <div className="grow stack" style={{ justifyContent: 'center' }}>
+    <div className="grow stack summary-slide">
+      <div className="mono label" style={{ textAlign: 'center' }}>✦ Your card</div>
       <motion.div
-        className="receipt interactive"
-        initial={{ y: -40, opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
-        animate={{ y: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
-        transition={{ duration: 1.6, ease: EASE_OUT }}
+        className="card-frame"
+        initial={{ y: 40, opacity: 0, rotate: -3 }}
+        animate={{ y: 0, opacity: 1, rotate: 0 }}
+        transition={{ type: 'spring', stiffness: 140, damping: 16 }}
       >
-        <div className="receipt-head">
-          <div className="mono">✦ GitHub Wrapped · Receipt #{w.meta.year}</div>
-          <div className="receipt-who">
-            <img src={w.profile.avatarUrl} alt="" />
-            <div style={{ minWidth: 0 }}>
-              <div className="display" style={{ fontSize: 26 }}>My {w.meta.year}</div>
-              <div className="mono" style={{ fontSize: 11, marginTop: 6, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                @{w.profile.login}
-                {w.privateWork?.contributions > 0 && <span className="pill"><LockIcon /> incl. private</span>}
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="receipt-body">
-          {lines.map(([label, value], i) => (
-            <motion.div key={label} className="receipt-line" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 + i * 0.14 }}>
-              <span>{label}</span>
-              <i aria-hidden />
-              <b>{value}</b>
-            </motion.div>
-          ))}
-          <motion.div className="receipt-total" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.9, type: 'spring', stiffness: 220, damping: 14 }}>
-            <span>Total vibes</span>
-            <b>IMMACULATE</b>
-          </motion.div>
-          <Barcode w={w} />
-          <div className="mono receipt-foot">{Q.receiptFooter(w)}</div>
-        </div>
+        {image
+          ? <img key={image.key} src={image.url} alt={`Your ${w.meta.year} GitHub Wrapped card`} />
+          : <div className="card-loading mono">{error ?? 'Printing your card…'}</div>}
       </motion.div>
-      <div className="actions interactive">
-        <button className="btn sun" onClick={() => setSharing(true)}>Share card</button>
-        <button className="btn ghost" onClick={onReplay}>↺ Replay</button>
-        <button className="btn ghost" onClick={onNew}>New</button>
+      <div className="swatches small interactive" role="radiogroup" aria-label="Card look">
+        {CARD_THEMES.filter((t) => t.style === 'github').map((t) => (
+          <button
+            key={t.id}
+            role="radio"
+            aria-checked={theme === t.id}
+            aria-label={t.name}
+            title={t.name}
+            className={`swatch ${theme === t.id ? 'on' : ''}`}
+            style={{ background: `linear-gradient(135deg, ${t.page} 0 55%, ${t.card} 55% 100%)` }}
+            onClick={() => setTheme(t.id)}
+          />
+        ))}
       </div>
-      <AnimatePresence>{sharing && <ShareSheet w={w} onClose={() => setSharing(false)} />}</AnimatePresence>
+      <div className="actions interactive">
+        <button className="btn sun" onClick={() => setSharing(true)}>Share</button>
+        <button className="btn ghost" onClick={save} disabled={!image}>{saved ? 'Saved!' : 'Save image'}</button>
+      </div>
+      <div className="summary-links mono interactive">
+        <button onClick={onReplay}>↺ Replay</button>
+        <button onClick={onNew}>New lookup →</button>
+      </div>
+      <AnimatePresence>{sharing && <ShareSheet w={w} initialTheme={theme} onClose={() => setSharing(false)} />}</AnimatePresence>
       {w.meta.notes.length > 0 && (
         <details className="notes interactive">
           <summary className="mono">ⓘ How these numbers were counted</summary>

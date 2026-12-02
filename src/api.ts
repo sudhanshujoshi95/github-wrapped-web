@@ -93,7 +93,9 @@ export function defaultYear(now = new Date()) {
 /* ------------------------------------------------------------------ usage stats */
 
 export type ShareChannel = 'system' | 'download' | 'copy' | 'x' | 'whatsapp' | 'linkedin';
-export type ShareTheme = 'receipt' | 'midnight' | 'sunny' | 'coral' | 'mint';
+export type ShareTheme =
+  | 'github-dark' | 'github-dimmed' | 'github-light' | 'github-blue' | 'github-halloween'
+  | 'receipt' | 'midnight' | 'sunny' | 'coral' | 'mint';
 export type ShareFormat = 'story' | 'post';
 
 type UsageEvent =

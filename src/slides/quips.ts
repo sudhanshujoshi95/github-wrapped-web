@@ -118,12 +118,6 @@ export const badgesQuip = (n: number) => (n >= 5 ? 'Mom would be proud. Dad woul
   : n > 1 ? 'Shiny. Put them on your fridge.'
     : n === 1 ? 'Shiny. Put it on your fridge.' : 'Badges are temporary. Vibes are forever.');
 
-export const receiptFooter = (w: Wrapped) => pick(w, 'receipt', [
-  'No refunds. Ship more next year.',
-  'Thank you for shipping with us.',
-  'Keep this receipt for your performance review.',
-]);
-
 export const LOADING_MESSAGES = [
   'Bribing the GitHub API…',
   'Counting your commits. Twice.',

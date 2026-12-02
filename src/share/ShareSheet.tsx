@@ -2,9 +2,10 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { track, type ShareChannel, type ShareFormat, type ShareTheme } from '../api';
-import { fmt } from '../lib/format';
 import type { Wrapped } from '../types';
-import { CARD_SIZES, CARD_THEMES, renderShareCard } from './card';
+import { CARD_SIZES, CARD_THEMES } from './card';
+import { canShareImages } from './canShare';
+import { fileNameFor, shareTextFor, shareUrlFor, useCardImage } from './useCardImage';
 
 /**
  * Pick a look, preview the exact image, then share it.
@@ -12,51 +13,16 @@ import { CARD_SIZES, CARD_THEMES, renderShareCard } from './card';
  * page reaches Instagram Stories, WhatsApp Status, Snapchat and the rest (web pages can't
  * post to Instagram directly). Desktop gets download + link sharing.
  */
-/**
- * The address printed on cards and used in shared links: always the public site, even when
- * the card is made on localhost or a preview deployment.
- */
-const PUBLIC_ORIGIN = (import.meta.env.VITE_PUBLIC_URL as string | undefined)?.replace(/\/$/, '') || 'https://github-wrapped-web-sandy.vercel.app';
-
-export function ShareSheet({ w, onClose }: { w: Wrapped; onClose: () => void }) {
-  const [theme, setTheme] = useState<ShareTheme>('receipt');
+export function ShareSheet({ w, onClose, initialTheme = 'github-dark' }: { w: Wrapped; onClose: () => void; initialTheme?: ShareTheme }) {
+  const [theme, setTheme] = useState<ShareTheme>(initialTheme);
   const [format, setFormat] = useState<ShareFormat>('story');
-  const [image, setImage] = useState<{ key: string; blob: Blob; url: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const key = `${theme}-${format}`;
-  const ready = image?.key === key ? image : null;
+  const { image: ready, error } = useCardImage(w, theme, format);
 
-  const site = PUBLIC_ORIGIN.replace(/^https?:\/\//, '');
-  const shareUrl = `${PUBLIC_ORIGIN}/?u=${encodeURIComponent(w.profile.login)}&year=${w.meta.year}`;
-  const shareText = `My ${w.meta.year} on GitHub: ${fmt(w.calendar.totalContributions)} contributions, a ${w.calendar.longestStreak.length}-day streak, and I'm ${w.persona.archetype.title}. Get yours:`;
-  const fileName = `github-wrapped-${w.profile.login}-${w.meta.year}-${format}.png`;
-  const canShareFiles = useMemo(() => {
-    try {
-      const probe = new File([new Blob()], 'x.png', { type: 'image/png' });
-      return Boolean(navigator.canShare?.({ files: [probe] }));
-    } catch {
-      return false;
-    }
-  }, []);
-
-  // Render the card whenever the look changes.
-  useEffect(() => {
-    let cancelled = false;
-    let url: string | null = null;
-    renderShareCard(w, theme, format, site)
-      .then((blob) => {
-        if (cancelled) return;
-        url = URL.createObjectURL(blob);
-        setError(null);
-        setImage({ key, blob, url });
-      })
-      .catch(() => { if (!cancelled) setError('Could not create the image. Try another look.'); });
-    return () => {
-      cancelled = true;
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [w, theme, format, site, key]);
+  const shareUrl = shareUrlFor(w);
+  const shareText = shareTextFor(w);
+  const fileName = fileNameFor(w, format);
+  const canShareFiles = useMemo(() => canShareImages(), []);
 
   // While open, keys belong to the sheet: Esc closes it, arrows don't move the story.
   useEffect(() => {
@@ -125,21 +91,25 @@ export function ShareSheet({ w, onClose }: { w: Wrapped; onClose: () => void }) 
           </div>
 
           <div className="share-controls">
-            <div className="mono share-label">Theme</div>
-            <div className="swatches" role="radiogroup" aria-label="Card theme">
-              {CARD_THEMES.map((t) => (
-                <button
-                  key={t.id}
-                  role="radio"
-                  aria-checked={theme === t.id}
-                  aria-label={t.name}
-                  title={t.name}
-                  className={`swatch ${theme === t.id ? 'on' : ''}`}
-                  style={{ background: `linear-gradient(135deg, ${t.page} 0 55%, ${t.card} 55% 100%)` }}
-                  onClick={() => setTheme(t.id)}
-                />
-              ))}
-            </div>
+            {(['github', 'poster'] as const).map((style) => (
+              <div key={style}>
+                <div className="mono share-label">{style === 'github' ? 'GitHub' : 'Poster'}</div>
+                <div className="swatches" role="radiogroup" aria-label={`${style === 'github' ? 'GitHub' : 'Poster'} looks`}>
+                  {CARD_THEMES.filter((t) => t.style === style).map((t) => (
+                    <button
+                      key={t.id}
+                      role="radio"
+                      aria-checked={theme === t.id}
+                      aria-label={t.name}
+                      title={t.name}
+                      className={`swatch ${theme === t.id ? 'on' : ''}`}
+                      style={{ background: `linear-gradient(135deg, ${t.page} 0 55%, ${t.card} 55% 100%)` }}
+                      onClick={() => setTheme(t.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
 
             <div className="mono share-label">Size</div>
             <div className="segmented" role="radiogroup" aria-label="Image size">

@@ -2,6 +2,7 @@ import type { ShareFormat, ShareTheme } from '../api';
 import { fmt, plural } from '../lib/format';
 import { C } from '../slides/theme';
 import type { Wrapped } from '../types';
+import { drawGitHubCard, GITHUB_PALETTES, type GitHubThemeId } from './githubCard';
 
 /**
  * Draws the shareable card straight onto a canvas (no DOM screenshotting), so the PNG is
@@ -14,6 +15,7 @@ import type { Wrapped } from '../types';
 export interface CardTheme {
   id: ShareTheme;
   name: string;
+  style: 'github' | 'poster';
   page: string; // background around the card
   pageText: string; // text on the page (header + footer)
   card: string;
@@ -22,12 +24,23 @@ export interface CardTheme {
   big: string; // the big contributions number
 }
 
+const gh = (id: GitHubThemeId, name: string): CardTheme => {
+  const p = GITHUB_PALETTES[id];
+  return { id, name, style: 'github', page: p.page, pageText: p.text, card: p.graph[3], cardText: p.text, shadow: p.border, big: p.accent };
+};
+
+/** GitHub-style looks first (the default), then the poster looks. */
 export const CARD_THEMES: CardTheme[] = [
-  { id: 'receipt', name: 'Violet', page: C.violet, pageText: C.paper, card: '#fffdf8', cardText: C.ink, shadow: C.ink, big: C.violet },
-  { id: 'midnight', name: 'Midnight', page: C.ink, pageText: C.paper, card: '#2a1d4a', cardText: C.paper, shadow: C.sun, big: C.sun },
-  { id: 'sunny', name: 'Sunny', page: C.sun, pageText: C.ink, card: C.paper, cardText: C.ink, shadow: C.ink, big: C.coral },
-  { id: 'coral', name: 'Coral', page: C.coral, pageText: C.ink, card: C.paper, cardText: C.ink, shadow: C.ink, big: C.violet },
-  { id: 'mint', name: 'Mint', page: C.teal, pageText: C.ink, card: C.ink, cardText: C.paper, shadow: C.paper, big: C.sun },
+  gh('github-dark', 'GitHub Dark'),
+  gh('github-dimmed', 'GitHub Dimmed'),
+  gh('github-light', 'GitHub Light'),
+  gh('github-blue', 'GitHub Blue'),
+  gh('github-halloween', 'GitHub Halloween'),
+  { id: 'receipt', name: 'Violet', style: 'poster', page: C.violet, pageText: C.paper, card: '#fffdf8', cardText: C.ink, shadow: C.ink, big: C.violet },
+  { id: 'midnight', name: 'Midnight', style: 'poster', page: C.ink, pageText: C.paper, card: '#2a1d4a', cardText: C.paper, shadow: C.sun, big: C.sun },
+  { id: 'sunny', name: 'Sunny', style: 'poster', page: C.sun, pageText: C.ink, card: C.paper, cardText: C.ink, shadow: C.ink, big: C.coral },
+  { id: 'coral', name: 'Coral', style: 'poster', page: C.coral, pageText: C.ink, card: C.paper, cardText: C.ink, shadow: C.ink, big: C.violet },
+  { id: 'mint', name: 'Mint', style: 'poster', page: C.teal, pageText: C.ink, card: C.ink, cardText: C.paper, shadow: C.paper, big: C.sun },
 ];
 
 export const CARD_SIZES: Record<ShareFormat, { w: number; h: number; label: string }> = {
@@ -122,6 +135,11 @@ export async function renderShareCard(w: Wrapped, themeId: ShareTheme, format: S
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
   ctx.textBaseline = 'alphabetic';
+
+  if (theme.style === 'github') {
+    drawGitHubCard(ctx, { w, palette: GITHUB_PALETTES[theme.id as GitHubThemeId], story, W, H, avatar, siteHost });
+    return toPng(canvas);
+  }
 
   // Page + a little confetti in the corners
   ctx.fillStyle = theme.page;
@@ -287,6 +305,10 @@ export async function renderShareCard(w: Wrapped, themeId: ShareTheme, format: S
   ctx.fillText(credit, (W - ctx.measureText(credit).width) / 2, fy + hostPx + (story ? 120 : 96));
   ctx.globalAlpha = 1;
 
+  return toPng(canvas);
+}
+
+function toPng(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not create the image'))), 'image/png');
   });

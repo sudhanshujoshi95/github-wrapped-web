@@ -52,6 +52,7 @@ export const THEMES: Record<string, Theme> = {
   'stars-given': t(C.lavender, C.ink, C.sun, [s('burst', C.sun, 130, { right: -54, top: '46%' }, -10)]),
   archetype: t(C.violet, C.paper, C.sun, []),
   badges: t(C.paper, C.ink, C.sun, [s('squiggle', C.coral, 140, { left: -36, bottom: 24 }, 8)]),
-  summary: t(C.ink, C.paper, C.sun, []),
+  // GitHub dark, to match the default share card.
+  summary: t('#010409', '#f0f6fc', C.sun, []),
   default: t(C.paper, C.ink, C.sun, []),
 };
