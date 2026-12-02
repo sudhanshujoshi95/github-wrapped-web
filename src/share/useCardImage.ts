@@ -7,7 +7,7 @@ import { renderShareCard } from './card';
  * The public address printed on cards and used in shared links: always the public site, even
  * when the card is made on localhost or a preview deployment.
  */
-export const PUBLIC_ORIGIN = (import.meta.env.VITE_PUBLIC_URL as string | undefined)?.replace(/\/$/, '') || 'https://github-wrapped-web-sandy.vercel.app';
+export const PUBLIC_ORIGIN = (import.meta.env.VITE_PUBLIC_URL as string | undefined)?.replace(/\/$/, '') || 'https://githubwrapped.sjbuilds.dev';
 export const PUBLIC_HOST = PUBLIC_ORIGIN.replace(/^https?:\/\//, '');
 
 export interface CardImage { key: string; blob: Blob; url: string }
