@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CountUp, Item, Seq } from '../components/motion';
 import { LockIcon } from '../components/icons';
+import { ShareSheet } from '../share/ShareSheet';
 import { EASE_OUT, fitFont, fmt, plural } from '../lib/format';
 import type { SlideCard, Wrapped } from '../types';
 import * as Q from './quips';
@@ -462,22 +463,7 @@ function Barcode({ w }: { w: Wrapped }) {
 }
 
 export function Summary({ w, onReplay, onNew }: { w: Wrapped; onReplay: () => void; onNew: () => void }) {
-  const [copied, setCopied] = useState(false);
-  const share = async () => {
-    const url = window.location.href;
-    const text = `My ${w.meta.year} on GitHub: ${fmt(w.calendar.totalContributions)} contributions, ${w.calendar.longestStreak.length}-day streak, ${w.persona.archetype.title}.`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'GitHub Wrapped', text, url });
-        return;
-      }
-      await navigator.clipboard.writeText(`${text} ${url}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* share sheet dismissed */
-    }
-  };
+  const [sharing, setSharing] = useState(false);
 
   const hiddenPRs = !w.pullRequests?.opened && w.privateWork?.share >= 0.5;
   const lines: [string, string][] = [
@@ -531,10 +517,11 @@ export function Summary({ w, onReplay, onNew }: { w: Wrapped; onReplay: () => vo
         </div>
       </motion.div>
       <div className="actions interactive">
-        <button className="btn sun" onClick={share}>{copied ? 'Link copied!' : 'Share'}</button>
+        <button className="btn sun" onClick={() => setSharing(true)}>Share card</button>
         <button className="btn ghost" onClick={onReplay}>↺ Replay</button>
         <button className="btn ghost" onClick={onNew}>New</button>
       </div>
+      <AnimatePresence>{sharing && <ShareSheet w={w} onClose={() => setSharing(false)} />}</AnimatePresence>
       {w.meta.notes.length > 0 && (
         <details className="notes interactive">
           <summary className="mono">ⓘ How these numbers were counted</summary>

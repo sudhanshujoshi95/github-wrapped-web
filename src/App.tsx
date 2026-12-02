@@ -3,9 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ApiError, defaultYear, fetchFeatures, fetchMyWrapped, fetchPublicWrapped, hasPrivateRepoScope, revokeToken, signInUrl,
   type Features,
+  track,
 } from './api';
 import { ErrorView, Landing, Loading } from './components/Screens';
 import { music } from './lib/music';
+import { PrivacyPolicy, TermsOfUse } from './components/Legal';
 import { Story } from './components/Story';
 import type { Wrapped } from './types';
 
@@ -102,6 +104,13 @@ function initialView(): View {
   return initialTarget ? { kind: 'loading', label: loadingLabel(initialTarget) } : { kind: 'landing' };
 }
 
+/** /privacy and /terms are plain pages (Vercel rewrites them to index.html). */
+const LEGAL_PAGE = (() => {
+  const path = window.location.pathname.replace(/\/+$/, '');
+  return path === '/privacy' ? 'privacy' : path === '/terms' ? 'terms' : null;
+})();
+const goHome = () => { window.location.href = '/'; };
+
 export default function App() {
   const [view, setView] = useState<View>(initialView);
   const [token, setToken] = useState<string | null>(() => storage.get());
@@ -117,7 +126,10 @@ export default function App() {
       const wrapped = target.kind === 'user'
         ? await fetchPublicWrapped(target.username, target.year)
         : await fetchMyWrapped(auth!, target.year);
-      if (id === requestId.current) setView({ kind: 'story', wrapped });
+      if (id === requestId.current) {
+        setView({ kind: 'story', wrapped });
+        track({ type: 'wrapped', login: wrapped.profile.login, year: wrapped.meta.year, mode: wrapped.meta.mode });
+      }
     } catch (err) {
       if (id !== requestId.current) return;
       const error = err instanceof ApiError ? err : new ApiError(0, 'unknown', String(err));
@@ -169,6 +181,9 @@ export default function App() {
     setToken(null);
     setPrivateAccess(false);
   };
+
+  if (LEGAL_PAGE === 'privacy') return <PrivacyPolicy onHome={goHome} />;
+  if (LEGAL_PAGE === 'terms') return <TermsOfUse onHome={goHome} />;
 
   return (
     <MotionConfig reducedMotion="user">

@@ -16,7 +16,8 @@ function contentSecurityPolicy(apiUrl: string): Plugin {
     // style attributes (React/Motion) need 'unsafe-inline'; no inline <script> is allowed.
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     'font-src https://fonts.gstatic.com',
-    "img-src 'self' data: https://avatars.githubusercontent.com https://github.com",
+    // blob: = the share-card preview drawn on this device
+    "img-src 'self' data: blob: https://avatars.githubusercontent.com https://github.com",
     `connect-src 'self' ${api}`,
     "object-src 'none'",
     "base-uri 'self'",

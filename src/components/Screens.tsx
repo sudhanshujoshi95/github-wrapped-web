@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { ApiError } from '../api';
+import { ApiError, fetchPublicStats, type PublicStats } from '../api';
 import { EASE_OUT, noise } from '../lib/format';
 import { GitHubIcon } from './icons';
 import { LOADING_MESSAGES } from '../slides/quips';
@@ -34,7 +34,33 @@ const fadeUp = {
 };
 
 /** Paper page with the brand bar on top and a footer. */
-function PageShell({ children, onHome, year, actions }: { children: ReactNode; onHome?: () => void; year?: number; actions?: ReactNode }) {
+/** Site footer: credit, legal links and the GitHub disclaimer. */
+export function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap site-footer-inner">
+        <div className="credit">
+          <span className="flag" aria-hidden>🇮🇳</span>
+          <span>
+            Made in India. Built by{' '}
+            <a href="https://sjbuilds.dev" target="_blank" rel="noopener">SjBuilds</a>
+          </span>
+        </div>
+        <nav className="footer-links mono" aria-label="Legal">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="https://sjbuilds.dev" target="_blank" rel="noopener">sjbuilds.dev ↗</a>
+        </nav>
+        <p className="fine-print">
+          © {CURRENT_YEAR} SjBuilds. All rights reserved. GitHub Wrapped is an independent project, not affiliated
+          with or endorsed by GitHub, Inc. “GitHub” is a trademark of GitHub, Inc.
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+export function PageShell({ children, onHome, year, actions }: { children: ReactNode; onHome?: () => void; year?: number; actions?: ReactNode }) {
   return (
     <div className="page">
       <header className="wrap topbar">
@@ -43,7 +69,7 @@ function PageShell({ children, onHome, year, actions }: { children: ReactNode; o
           GitHub Wrapped {year && <small>{year}</small>}
         </button>
         <span className="spacer" />
-        <a className="toplink mono" href="https://github.com/sudhanshujoshi95/github-wrapped-backend" target="_blank" rel="noreferrer">API ↗</a>
+        <a className="toplink mono" href="https://sjbuilds.dev" target="_blank" rel="noopener">by SjBuilds ↗</a>
         {actions}
       </header>
       {children}
@@ -77,6 +103,8 @@ export function Landing({
   const [username, setUsername] = useState('');
   const [year, setYear] = useState(initialYear);
   const [includePrivate, setIncludePrivate] = useState(false);
+  const [stats, setStats] = useState<PublicStats | null>(null);
+  useEffect(() => { void fetchPublicStats().then(setStats); }, []);
   const clean = username.trim().replace(/^@/, '');
   const valid = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(clean);
 
@@ -220,6 +248,12 @@ export function Landing({
         <section className="band" id="examples">
           <div className="wrap">
             <div className="mono label">Examples</div>
+            {stats?.available && (stats.developers ?? 0) > 0 && (
+              <div className="counter">
+                <span className="display counter-number">{(stats.developers ?? 0).toLocaleString('en-US')}+</span>
+                <span className="counter-label">developers unwrapped their year here{(stats.shares ?? 0) > 0 ? `, ${(stats.shares ?? 0).toLocaleString('en-US')} cards shared` : ''}.</span>
+              </div>
+            )}
             <h2 className="display">Peek at someone else’s year.</h2>
             <p>Public profiles, public data, zero judgement (okay, a little). Tap one to watch the whole story.</p>
             <div className="examples">
@@ -237,11 +271,7 @@ export function Landing({
         </section>
       </main>
 
-      <footer className="wrap footer mono" style={{ fontSize: 11 }}>
-        <span>© {CURRENT_YEAR} GitHub Wrapped</span>
-        <span className="spacer" />
-        <span className="dim">Not affiliated with GitHub · made with too much coffee</span>
-      </footer>
+      <SiteFooter />
     </PageShell>
   );
 }

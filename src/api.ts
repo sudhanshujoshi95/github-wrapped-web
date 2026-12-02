@@ -89,3 +89,40 @@ export function defaultYear(now = new Date()) {
   const y = now.getFullYear();
   return now.getMonth() === 11 ? y : y - 1;
 }
+
+/* ------------------------------------------------------------------ usage stats */
+
+export type ShareChannel = 'system' | 'download' | 'copy' | 'x' | 'whatsapp' | 'linkedin';
+export type ShareTheme = 'receipt' | 'midnight' | 'sunny' | 'coral' | 'mint';
+export type ShareFormat = 'story' | 'post';
+
+type UsageEvent =
+  | { type: 'wrapped'; login: string; year: number; mode: 'public' | 'authenticated' }
+  | { type: 'share'; login: string; channel: ShareChannel; theme: ShareTheme; format: ShareFormat };
+
+/**
+ * Fire-and-forget usage event (a Wrapped viewed, a card shared). `keepalive` lets it finish
+ * even if the page navigates away (e.g. after tapping "Share on X"). Never throws.
+ */
+export function track(event: UsageEvent) {
+  try {
+    void fetch(`${API_URL}/api/v1/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(event),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    /* analytics must never break the app */
+  }
+}
+
+export interface PublicStats { available: boolean; wrapped?: number; developers?: number; shares?: number }
+
+export async function fetchPublicStats(): Promise<PublicStats> {
+  try {
+    return await request<PublicStats>('/api/v1/stats');
+  } catch {
+    return { available: false };
+  }
+}
