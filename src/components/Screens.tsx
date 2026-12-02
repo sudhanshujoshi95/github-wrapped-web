@@ -65,7 +65,7 @@ export function PageShell({ children, onHome, year, actions }: { children: React
     <div className="page">
       <header className="wrap topbar">
         <button className="brand" onClick={onHome} aria-label="GitHub Wrapped home" disabled={!onHome} style={{ cursor: onHome ? 'pointer' : 'default' }}>
-          <span className="logo" aria-hidden>✦</span>
+          <span className="logo" aria-hidden><svg viewBox="0 0 32 32"><rect x="7.0" y="7.0" width="5" height="5" rx="1.2" fill="#216e39" /><rect x="13.5" y="7.0" width="5" height="5" rx="1.2" fill="#40c463" /><rect x="20.0" y="7.0" width="5" height="5" rx="1.2" fill="#9be9a8" /><rect x="7.0" y="13.5" width="5" height="5" rx="1.2" fill="#30a14e" /><rect x="13.5" y="13.5" width="5" height="5" rx="1.2" fill="#216e39" /><rect x="20.0" y="13.5" width="5" height="5" rx="1.2" fill="#40c463" /><rect x="7.0" y="20.0" width="5" height="5" rx="1.2" fill="#9be9a8" /><rect x="13.5" y="20.0" width="5" height="5" rx="1.2" fill="#30a14e" /><rect x="20.0" y="20.0" width="5" height="5" rx="1.2" fill="#216e39" /></svg></span>
           GitHub Wrapped {year && <small>{year}</small>}
         </button>
         <span className="spacer" />
