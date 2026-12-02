@@ -247,7 +247,7 @@ export function Landing({
 
         <section className="band" id="examples">
           <div className="wrap">
-            <div className="mono label">Examples</div>
+            <div className="mono label"></div>
             {stats?.available && (stats.developers ?? 0) > 0 && (
               <div className="counter">
                 <span className="display counter-number">{(stats.developers ?? 0).toLocaleString('en-US')}+</span>
